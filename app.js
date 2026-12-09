@@ -44,6 +44,7 @@
     revealedTargetName: document.getElementById('revealed-target-name'),
     revealedTargetPref: document.getElementById('revealed-target-pref'),
     revealedTargetAlerg: document.getElementById('revealed-target-alerg'),
+    btnRefreshHints: document.getElementById('btn-refresh-hints'),
     btnReplayAnimation: document.getElementById('btn-replay-animation'),
     myPrefInput: document.getElementById('my-pref-input'),
     myAlergInput: document.getElementById('my-alerg-input'),
@@ -333,14 +334,46 @@
     }
   }
 
+  async function refreshTargetFromServer() {
+    if (!state.token) return false;
+    try {
+      const resp = await apiGet({ action: 'getParticipant', t: state.token });
+      if (resp.ok && resp.target) {
+        state.participantData = resp;
+        return true;
+      }
+    } catch (e) {
+      // Mantém dados atuais se offline
+    }
+    return false;
+  }
+
+  async function handleRefreshTargetHints() {
+    if (!el.btnRefreshHints) return;
+    el.btnRefreshHints.disabled = true;
+    const ok = await refreshTargetFromServer();
+    el.btnRefreshHints.disabled = false;
+    if (ok && state.participantData && state.participantData.target) {
+      showRevealedTarget(state.participantData.target, false);
+      showToast('Dicas atualizadas!');
+    } else {
+      showToast('Não foi possível atualizar agora.');
+    }
+  }
+
   async function handleReplayAnimation() {
     if (!state.participantData || !state.participantData.target) return;
     el.pStateRevealed.style.display = 'none';
     el.pStateReady.style.display = 'block';
     el.btnRevealFriend.style.display = 'none';
 
+    // Buscar preferências mais recentes do amigo sorteado enquanto inicia a roleta
+    const refreshPromise = refreshTargetFromServer();
     const pool = (state.participantData.rouletteNames || []).slice();
-    await runRouletteAnimation(pool, state.participantData.target.nome);
+    await Promise.all([
+      runRouletteAnimation(pool, state.participantData.target.nome),
+      refreshPromise
+    ]);
 
     el.btnRevealFriend.style.display = 'inline-flex';
     showRevealedTarget(state.participantData.target, true);
@@ -553,6 +586,7 @@
 
     // Participante
     el.btnRevealFriend.addEventListener('click', handleRevealClick);
+    if (el.btnRefreshHints) el.btnRefreshHints.addEventListener('click', handleRefreshTargetHints);
     el.btnReplayAnimation.addEventListener('click', handleReplayAnimation);
     el.btnSaveMyPrefs.addEventListener('click', handleSaveMyPrefs);
 

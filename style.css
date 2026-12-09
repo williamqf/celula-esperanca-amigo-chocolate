@@ -553,8 +553,15 @@ h1.hero-title {
   margin-top: 2px;
 }
 
-.btn-replay-link {
+.revealed-actions-row {
   margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-replay-link {
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.25);
   color: #FFFFFF;
@@ -566,6 +573,11 @@ h1.hero-title {
   align-items: center;
   gap: 6px;
   cursor: pointer;
+}
+
+.btn-replay-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Acordeão de Preferências do Participante */
