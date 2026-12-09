@@ -44,16 +44,6 @@
     rouletteName: document.getElementById('roulette-name'),
     btnRevealFriend: document.getElementById('btn-reveal-friend'),
     revealedTargetName: document.getElementById('revealed-target-name'),
-    revealedHintsBox: document.getElementById('revealed-hints-box'),
-    revealedTargetPref: document.getElementById('revealed-target-pref'),
-    revealedTargetAlerg: document.getElementById('revealed-target-alerg'),
-    btnRefreshHints: document.getElementById('btn-refresh-hints'),
-    btnReplayAnimation: document.getElementById('btn-replay-animation'),
-    myPrefsSection: document.getElementById('my-prefs-section'),
-    myPrefsAccordion: document.getElementById('my-prefs-accordion'),
-    myPrefInput: document.getElementById('my-pref-input'),
-    myAlergInput: document.getElementById('my-alerg-input'),
-    btnSaveMyPrefs: document.getElementById('btn-save-my-prefs'),
     pEventSection: document.getElementById('p-event-section'),
     pEventBox: document.getElementById('p-event-box'),
 
@@ -290,15 +280,8 @@
       state.participantData = resp;
       const p = resp.participant;
       const ev = resp.event || {};
-      const showPrefs = ev.show_preferences !== 'false';
 
       el.pGreetingTitle.textContent = `Oi, ${p.nome}!`;
-      el.myPrefInput.value = p.preferencia || '';
-      el.myAlergInput.value = p.alergias || '';
-
-      el.myPrefsSection.style.display = showPrefs ? 'block' : 'none';
-      el.myPrefsAccordion.open = resp.drawStatus !== 'SORTEADO';
-
       renderEventSection(el.pEventSection, el.pEventBox, ev);
 
       el.pStatePending.style.display = 'none';
@@ -385,87 +368,14 @@
   }
 
   function showRevealedTarget(target, withConfetti) {
-    const showPrefs = !state.participantData || !state.participantData.event || state.participantData.event.show_preferences !== 'false';
     el.pStateReady.style.display = 'none';
     el.pStateRevealed.style.display = 'block';
     el.pGreetingSub.textContent = 'Veja abaixo quem você vai presentear!';
 
     el.revealedTargetName.textContent = target.nome;
-    el.revealedHintsBox.style.display = showPrefs ? 'flex' : 'none';
-    el.btnRefreshHints.style.display = showPrefs ? 'inline-flex' : 'none';
-
-    if (showPrefs) {
-      el.revealedTargetPref.textContent = target.preferencia || 'Ainda não informou preferências.';
-      el.revealedTargetAlerg.textContent = target.alergias || 'Nenhuma restrição informada.';
-    }
 
     if (withConfetti) {
       launchConfetti();
-    }
-  }
-
-  async function refreshTargetFromServer() {
-    if (!state.token) return false;
-    try {
-      const resp = await apiGet({ action: 'getParticipant', t: state.token });
-      if (resp.ok && resp.target) {
-        state.participantData = resp;
-        return true;
-      }
-    } catch (e) {}
-    return false;
-  }
-
-  async function handleRefreshTargetHints() {
-    el.btnRefreshHints.disabled = true;
-    const ok = await refreshTargetFromServer();
-    el.btnRefreshHints.disabled = false;
-    if (ok && state.participantData && state.participantData.target) {
-      showRevealedTarget(state.participantData.target, false);
-      showToast('Dicas atualizadas!');
-    } else {
-      showToast('Não foi possível atualizar agora.');
-    }
-  }
-
-  async function handleReplayAnimation() {
-    if (!state.participantData || !state.participantData.target) return;
-    el.pStateRevealed.style.display = 'none';
-    el.pStateReady.style.display = 'block';
-    el.btnRevealFriend.style.display = 'none';
-    el.rouletteWindow.style.display = 'block';
-
-    const refreshPromise = refreshTargetFromServer();
-    const pool = (state.participantData.rouletteNames || []).slice();
-    await Promise.all([
-      runRouletteAnimation(pool, state.participantData.target.nome),
-      refreshPromise
-    ]);
-
-    showRevealedTarget(state.participantData.target, true);
-  }
-
-  async function handleSaveMyPrefs() {
-    if (!state.token) return;
-    el.btnSaveMyPrefs.disabled = true;
-    el.btnSaveMyPrefs.textContent = 'Salvando...';
-    try {
-      const resp = await apiPost({
-        action: 'updateMyPrefs',
-        token: state.token,
-        preferencia: el.myPrefInput.value.trim(),
-        alergias: el.myAlergInput.value.trim()
-      });
-      if (resp.ok) {
-        showToast('Preferências salvas!');
-      } else {
-        showToast(resp.error || 'Erro ao salvar.');
-      }
-    } catch (err) {
-      showToast(err.message);
-    } finally {
-      el.btnSaveMyPrefs.disabled = false;
-      el.btnSaveMyPrefs.textContent = 'Salvar preferências';
     }
   }
 
@@ -659,9 +569,6 @@
 
     // Participante
     el.btnRevealFriend.addEventListener('click', handleRevealClick);
-    if (el.btnRefreshHints) el.btnRefreshHints.addEventListener('click', handleRefreshTargetHints);
-    el.btnReplayAnimation.addEventListener('click', handleReplayAnimation);
-    el.btnSaveMyPrefs.addEventListener('click', handleSaveMyPrefs);
 
     // Abas Admin
     document.querySelectorAll('.admin-tab').forEach((btn) => {
