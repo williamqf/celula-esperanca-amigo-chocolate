@@ -220,7 +220,16 @@ function getConfigMap_() {
   const map = {};
   for (let i = 1; i < rows.length; i++) {
     const k = String(rows[i][0] || '').trim();
-    if (k) map[k] = String(rows[i][1] || '');
+    if (k) {
+      const raw = rows[i][1];
+      if (raw === false) {
+        map[k] = 'false';
+      } else if (raw === true) {
+        map[k] = 'true';
+      } else {
+        map[k] = raw === null || raw === undefined ? '' : String(raw);
+      }
+    }
   }
   return map;
 }
@@ -253,11 +262,11 @@ function publicEvent_(cfg) {
     event_maps_url: cfg.event_maps_url || '',
     suggested_value: cfg.suggested_value || '',
     event_notes: cfg.event_notes || '',
-    show_preferences: cfg.show_preferences !== 'false' ? 'true' : 'false',
-    show_date: cfg.show_date !== 'false' ? 'true' : 'false',
-    show_value: cfg.show_value !== 'false' ? 'true' : 'false',
-    show_location: cfg.show_location !== 'false' ? 'true' : 'false',
-    show_maps: cfg.show_maps !== 'false' ? 'true' : 'false',
+    show_preferences: String(cfg.show_preferences).toLowerCase() !== 'false' ? 'true' : 'false',
+    show_date: String(cfg.show_date).toLowerCase() !== 'false' ? 'true' : 'false',
+    show_value: String(cfg.show_value).toLowerCase() !== 'false' ? 'true' : 'false',
+    show_location: String(cfg.show_location).toLowerCase() !== 'false' ? 'true' : 'false',
+    show_maps: String(cfg.show_maps).toLowerCase() !== 'false' ? 'true' : 'false',
     whatsapp_template: cfg.whatsapp_template || defaultWpp,
     draw_status: cfg.draw_status || 'PENDENTE',
     draw_timestamp: cfg.draw_timestamp || ''

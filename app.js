@@ -761,7 +761,22 @@
       );
     });
 
-    // Configurações
+    // Configurações (auto-salvar toggles de visibilidade + salvar formulário completo)
+    [el.cfgShowPrefs, el.cfgShowDate, el.cfgShowValue, el.cfgShowLocation, el.cfgShowMaps].forEach((chk) => {
+      chk.addEventListener('change', () => {
+        executeAdminAction({
+          action: 'saveConfig',
+          config: {
+            show_preferences: el.cfgShowPrefs.checked ? 'true' : 'false',
+            show_date: el.cfgShowDate.checked ? 'true' : 'false',
+            show_value: el.cfgShowValue.checked ? 'true' : 'false',
+            show_location: el.cfgShowLocation.checked ? 'true' : 'false',
+            show_maps: el.cfgShowMaps.checked ? 'true' : 'false'
+          }
+        }, 'Visibilidade atualizada!');
+      });
+    });
+
     el.btnRestoreWppTemplate.addEventListener('click', () => {
       el.cfgWppTemplate.value = DEFAULT_WPP_TEMPLATE;
       showToast('Mensagem padrão restaurada (clique em Salvar).');
