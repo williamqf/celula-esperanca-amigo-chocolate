@@ -169,7 +169,10 @@
             <h1 class="display-title admin-h1">Participantes</h1>
             <p class="admin-sub-stats" id="admin-sub-stats">0 participantes</p>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-open-add-participant">+ Adicionar</button>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-go-quick-send" style="display: none;">Fila de envio</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-open-add-participant">+ Adicionar</button>
+          </div>
         </div>
 
         <div class="table-header-row">
@@ -223,6 +226,20 @@
         <div class="draw-actions-stack">
           <button type="button" class="btn btn-primary btn-block" id="btn-run-draw">Realizar Sorteio Agora</button>
           <button type="button" class="btn btn-outline btn-block" id="btn-reset-draw" style="display: none;">Limpar Sorteio (Resetar)</button>
+        </div>
+
+        <!-- Fila Rápida de Envio no WhatsApp (Modo Opção 1) -->
+        <div id="quick-send-panel" class="quick-send-panel" style="display: none;">
+          <div class="section-divider"></div>
+          <div class="quick-send-header">
+            <h3 class="section-title-serif">Fila Rápida de Envio</h3>
+            <span class="quick-send-counter" id="quick-send-counter">0 de 0 enviados</span>
+          </div>
+          <p class="helper-copy">Envie um por um sem se perder: ao clicar, o WhatsApp abre pronto e já avança para o próximo.</p>
+          <div class="quick-send-progress-bg" aria-hidden="true">
+            <div class="quick-send-progress-fill" id="quick-send-progress-fill"></div>
+          </div>
+          <div id="quick-send-card" class="quick-send-card"></div>
         </div>
       </div>
 

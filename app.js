@@ -55,6 +55,7 @@
     // Admin
     adminSubStats: document.getElementById('admin-sub-stats'),
     participantsList: document.getElementById('participants-list'),
+    btnGoQuickSend: document.getElementById('btn-go-quick-send'),
     btnOpenAddParticipant: document.getElementById('btn-open-add-participant'),
     btnAdminViewHome: document.getElementById('btn-admin-view-home'),
     restPersonA: document.getElementById('rest-person-a'),
@@ -65,6 +66,10 @@
     drawStatusBanner: document.getElementById('draw-status-banner'),
     btnRunDraw: document.getElementById('btn-run-draw'),
     btnResetDraw: document.getElementById('btn-reset-draw'),
+    quickSendPanel: document.getElementById('quick-send-panel'),
+    quickSendCounter: document.getElementById('quick-send-counter'),
+    quickSendProgressFill: document.getElementById('quick-send-progress-fill'),
+    quickSendCard: document.getElementById('quick-send-card'),
 
     // Config & Parametrização
     formEventConfig: document.getElementById('form-event-config'),
@@ -439,14 +444,19 @@
 
     if (d.config.draw_status === 'SORTEADO') {
       el.drawStatusBanner.className = 'draw-status-banner done';
-      el.drawStatusBanner.innerHTML = `<strong>Sorteio Realizado</strong><br>Em: ${escapeHtml(formatOpenTime(d.config.draw_timestamp) || 'Recente')}<br>Envie os links na aba Participantes.`;
+      el.drawStatusBanner.innerHTML = `<strong>Sorteio Realizado</strong><br>Em: ${escapeHtml(formatOpenTime(d.config.draw_timestamp) || 'Recente')}`;
       el.btnRunDraw.textContent = 'Refazer Sorteio';
       el.btnResetDraw.style.display = 'block';
+      el.btnGoQuickSend.style.display = 'inline-flex';
+      el.quickSendPanel.style.display = 'block';
+      renderQuickSendQueue(d.participants, d.config);
     } else {
       el.drawStatusBanner.className = 'draw-status-banner waiting';
       el.drawStatusBanner.innerHTML = `<strong>Sorteio Pendente</strong><br>Cadastre participantes e restrições antes de sortear.`;
       el.btnRunDraw.textContent = 'Realizar Sorteio Agora';
       el.btnResetDraw.style.display = 'none';
+      el.btnGoQuickSend.style.display = 'none';
+      el.quickSendPanel.style.display = 'none';
     }
 
     // Config & Parametrização
@@ -484,20 +494,107 @@
       : `https://wa.me/?text=${encodeURIComponent(msgText)}`;
   }
 
+  function getSentStorageKey() {
+    const ts = state.adminData && state.adminData.config ? (state.adminData.config.draw_timestamp || 'atual') : 'atual';
+    return `ce_amigo_choc_sent_${ts}`;
+  }
+
+  function getSentIds() {
+    try {
+      const raw = localStorage.getItem(getSentStorageKey());
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function markAsSent(participantId) {
+    const sent = getSentIds();
+    if (!sent.includes(participantId)) {
+      sent.push(participantId);
+      try {
+        localStorage.setItem(getSentStorageKey(), JSON.stringify(sent));
+      } catch (e) {}
+    }
+    if (state.adminData) {
+      renderParticipantsList(state.adminData.participants, state.adminData.config);
+      renderQuickSendQueue(state.adminData.participants, state.adminData.config);
+    }
+  }
+
+  function resetSentQueue() {
+    try {
+      localStorage.removeItem(getSentStorageKey());
+    } catch (e) {}
+    if (state.adminData) {
+      renderParticipantsList(state.adminData.participants, state.adminData.config);
+      renderQuickSendQueue(state.adminData.participants, state.adminData.config);
+    }
+    showToast('Fila de envio reiniciada!');
+  }
+
+  function renderQuickSendQueue(participants, cfg) {
+    if (!participants.length) {
+      el.quickSendPanel.style.display = 'none';
+      return;
+    }
+    const sentIds = getSentIds();
+    const sentCount = participants.filter((p) => sentIds.includes(p.id)).length;
+    const total = participants.length;
+    const pct = Math.round((sentCount / total) * 100);
+
+    el.quickSendCounter.textContent = `${sentCount} de ${total} enviados`;
+    el.quickSendProgressFill.style.width = `${pct}%`;
+
+    const nextPerson = participants.find((p) => !sentIds.includes(p.id));
+    if (!nextPerson) {
+      el.quickSendCard.innerHTML = `
+        <div class="quick-send-next-label">Concluído</div>
+        <div class="quick-send-name">Todos os ${total} links foram enviados!</div>
+        <p class="helper-copy">Você pode acompanhar na aba Participantes quem já abriu.</p>
+        <button type="button" class="btn btn-outline btn-block" id="btn-queue-reset">Reiniciar fila de envio</button>
+      `;
+      return;
+    }
+
+    const link = buildParticipantLink(nextPerson.token);
+    const wppHref = buildWhatsappUrl(nextPerson, cfg, link);
+    const phoneInfo = nextPerson.whatsapp
+      ? `WhatsApp: ${escapeHtml(nextPerson.whatsapp)}`
+      : 'Sem número cadastrado (abrirá escolha de contato no WhatsApp)';
+
+    el.quickSendCard.innerHTML = `
+      <div class="quick-send-next-label">Próximo da fila (${sentCount + 1} de ${total})</div>
+      <div class="quick-send-name">${escapeHtml(nextPerson.nome)}</div>
+      <div class="quick-send-phone">${phoneInfo}</div>
+      <div class="quick-send-actions">
+        <a href="${wppHref}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block" data-queue-send="${escapeHtml(nextPerson.id)}">
+          Enviar para ${escapeHtml(nextPerson.nome.split(' ')[0])} no WhatsApp
+        </a>
+        <button type="button" class="btn btn-outline btn-sm" data-queue-skip="${escapeHtml(nextPerson.id)}">
+          Já enviei / Pular para o próximo
+        </button>
+      </div>
+    `;
+  }
+
   function renderParticipantsList(participants, cfg) {
     if (!participants.length) {
       el.participantsList.innerHTML = `<p class="helper-copy" style="padding:18px 0; text-align:center;">Nenhum participante cadastrado ainda. Toque em <strong>+ Adicionar</strong>.</p>`;
       return;
     }
 
+    const sentIds = getSentIds();
+
     el.participantsList.innerHTML = participants.map((p) => {
       const link = buildParticipantLink(p.token);
       const wppHref = buildWhatsappUrl(p, cfg, link);
       const openTime = formatOpenTime(p.abriuEm);
+      const wasSent = cfg.draw_status === 'SORTEADO' && sentIds.includes(p.id);
 
       const statusHtml = openTime
         ? `<span class="status-pill seen">Abriu</span><span class="status-time">${escapeHtml(openTime)}</span>`
-        : `<span class="status-pill pending">Ainda não abriu</span>`;
+        : `<span class="status-pill pending">Ainda não abriu</span>${wasSent ? '<span class="sent-tag">Enviado ✓</span>' : ''}`;
 
       return `
         <div class="p-table-row">
@@ -507,7 +604,7 @@
           </div>
           <div class="p-row-status">${statusHtml}</div>
           <div class="p-row-actions">
-            <a href="${wppHref}" target="_blank" rel="noopener noreferrer" class="btn-action-send">Enviar link</a>
+            <a href="${wppHref}" target="_blank" rel="noopener noreferrer" class="btn-action-send" data-send-p="${escapeHtml(p.id)}">Enviar link</a>
             <button type="button" class="btn-action-copy" data-copy-link="${escapeHtml(link)}">Copiar link</button>
             <button type="button" class="btn-more" aria-label="Mais opções" data-toggle-menu="${escapeHtml(p.id)}">
               <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
@@ -582,9 +679,30 @@
     });
 
     // Participantes CRUD & Menus
+    el.btnGoQuickSend.addEventListener('click', () => {
+      const drawTabBtn = document.querySelector('.admin-tab[data-tab="draw"]');
+      if (drawTabBtn) drawTabBtn.click();
+    });
     el.btnOpenAddParticipant.addEventListener('click', () => openParticipantModal(null));
     el.btnPCancel.addEventListener('click', () => el.modalParticipant.classList.remove('active'));
     el.formParticipant.addEventListener('submit', handleSaveParticipantSubmit);
+
+    el.quickSendCard.addEventListener('click', (e) => {
+      const sendBtn = e.target.closest('[data-queue-send]');
+      if (sendBtn) {
+        const pid = sendBtn.dataset.queueSend;
+        setTimeout(() => markAsSent(pid), 150);
+        return;
+      }
+      const skipBtn = e.target.closest('[data-queue-skip]');
+      if (skipBtn) {
+        markAsSent(skipBtn.dataset.queueSkip);
+        return;
+      }
+      if (e.target.closest('#btn-queue-reset')) {
+        resetSentQueue();
+      }
+    });
 
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.p-row-actions')) {
@@ -593,6 +711,12 @@
     });
 
     el.participantsList.addEventListener('click', (e) => {
+      const sendLinkBtn = e.target.closest('[data-send-p]');
+      if (sendLinkBtn) {
+        const pid = sendLinkBtn.dataset.sendP;
+        setTimeout(() => markAsSent(pid), 150);
+        return;
+      }
       const toggleBtn = e.target.closest('[data-toggle-menu]');
       if (toggleBtn) {
         const menu = document.getElementById(`menu-${toggleBtn.dataset.toggleMenu}`);
