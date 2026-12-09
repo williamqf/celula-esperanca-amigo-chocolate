@@ -119,12 +119,22 @@ body {
 }
 
 .brand-subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-family: var(--font-italic);
   font-style: italic;
-  font-size: 0.86rem;
-  font-weight: 500;
+  font-size: 1.08rem;
+  font-weight: 600;
   color: var(--cocoa);
   line-height: 1.15;
+}
+
+.choc-icon-header {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-style: normal;
 }
 
 .header-rule {
