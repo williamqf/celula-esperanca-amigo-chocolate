@@ -199,8 +199,21 @@ body {
 }
 
 /* Tipografia & Blocos Editoriais */
-.choc-icon-wrap {
-  margin-bottom: 4px;
+.title-with-choc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.title-with-choc .display-title {
+  margin-bottom: 0;
+}
+
+.choc-icon-inline {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .display-title {
