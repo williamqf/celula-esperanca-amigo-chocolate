@@ -8,7 +8,7 @@
 
   const API_URL = 'https://script.google.com/macros/s/AKfycbxKF3RW4gZrGnWMZPuCLZ9L9_n_O51WCTgDK1dQCggZ10yfV8OuZ97SNKlvPzTeuWfj/exec';
   const SESSION_PWD_KEY = 'ce_amigo_choc_admin_pwd';
-  const DEFAULT_WPP_TEMPLATE = 'Oi, {nome}! 🍫✨\n\nO nosso *Amigo Chocolate da Célula Esperança* já está pronto!\nToque no seu link exclusivo para descobrir quem você tirou:\n\n{link}';
+  const DEFAULT_WPP_TEMPLATE = 'A paz, {nome}! Tudo bem?\nPassando pra avisar que está chegando o Amigo Chocolate da nossa célula.\nAcesse o link para descobrir quem você tirou, qualquer dificuldade é só chamar:\n\n{link}';
 
   const state = {
     token: null,
@@ -483,10 +483,13 @@
   }
 
   function buildWhatsappUrl(p, cfg, link) {
-    const firstName = (p.nome || '').split(' ')[0];
-    const tpl = (cfg && cfg.whatsapp_template) ? cfg.whatsapp_template : DEFAULT_WPP_TEMPLATE;
+    const personName = (p.nome || '').trim();
+    let tpl = (cfg && cfg.whatsapp_template) ? cfg.whatsapp_template : DEFAULT_WPP_TEMPLATE;
+    if (tpl.indexOf('\uFFFD') !== -1 || tpl.indexOf('Oi, {nome}!') === 0) {
+      tpl = DEFAULT_WPP_TEMPLATE;
+    }
     const msgText = tpl
-      .replace(/\{nome\}/gi, firstName)
+      .replace(/\{nome\}/gi, personName)
       .replace(/\{link\}/gi, link);
     const wppNum = p.whatsapp ? (p.whatsapp.startsWith('55') ? p.whatsapp : `55${p.whatsapp}`) : '';
     return wppNum

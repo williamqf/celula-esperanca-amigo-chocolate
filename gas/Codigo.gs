@@ -125,7 +125,7 @@ function ensureSetup_() {
       ['show_value', 'true'],
       ['show_location', 'true'],
       ['show_maps', 'true'],
-      ['whatsapp_template', 'Oi, {nome}! 🍫✨\n\nO nosso *Amigo Chocolate da Célula Esperança* já está pronto!\nToque no seu link exclusivo para descobrir quem você tirou:\n\n{link}'],
+      ['whatsapp_template', 'A paz, {nome}! Tudo bem?\nPassando pra avisar que está chegando o Amigo Chocolate da nossa célula.\nAcesse o link para descobrir quem você tirou, qualquer dificuldade é só chamar:\n\n{link}'],
       ['draw_status', 'PENDENTE'],
       ['draw_timestamp', '']
     ];
@@ -254,7 +254,11 @@ function setConfigValues_(updates) {
 }
 
 function publicEvent_(cfg) {
-  const defaultWpp = 'Oi, {nome}! 🍫✨\n\nO nosso *Amigo Chocolate da Célula Esperança* já está pronto!\nToque no seu link exclusivo para descobrir quem você tirou:\n\n{link}';
+  const defaultWpp = 'A paz, {nome}! Tudo bem?\nPassando pra avisar que está chegando o Amigo Chocolate da nossa célula.\nAcesse o link para descobrir quem você tirou, qualquer dificuldade é só chamar:\n\n{link}';
+  let wppTpl = cfg.whatsapp_template || defaultWpp;
+  if (wppTpl.indexOf('\uFFFD') !== -1 || wppTpl.indexOf('Oi, {nome}!') === 0) {
+    wppTpl = defaultWpp;
+  }
   return {
     event_title: cfg.event_title || 'Amigo Chocolate — Célula Esperança',
     event_date: cfg.event_date || '',
@@ -267,7 +271,7 @@ function publicEvent_(cfg) {
     show_value: String(cfg.show_value).toLowerCase() !== 'false' ? 'true' : 'false',
     show_location: String(cfg.show_location).toLowerCase() !== 'false' ? 'true' : 'false',
     show_maps: String(cfg.show_maps).toLowerCase() !== 'false' ? 'true' : 'false',
-    whatsapp_template: cfg.whatsapp_template || defaultWpp,
+    whatsapp_template: wppTpl,
     draw_status: cfg.draw_status || 'PENDENTE',
     draw_timestamp: cfg.draw_timestamp || ''
   };
