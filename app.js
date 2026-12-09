@@ -1,6 +1,6 @@
 /**
  * Célula Esperança — Amigo Chocolate
- * Frontend Mobile-First conectado à API Google Apps Script + Google Sheets
+ * Frontend Editorial Mobile-First conectado ao Google Apps Script + Google Sheets
  */
 
 (function () {
@@ -8,6 +8,7 @@
 
   const API_URL = 'https://script.google.com/macros/s/AKfycbxKF3RW4gZrGnWMZPuCLZ9L9_n_O51WCTgDK1dQCggZ10yfV8OuZ97SNKlvPzTeuWfj/exec';
   const SESSION_PWD_KEY = 'ce_amigo_choc_admin_pwd';
+  const DEFAULT_WPP_TEMPLATE = 'Oi, {nome}! 🍫✨\n\nO nosso *Amigo Chocolate da Célula Esperança* já está pronto!\nToque no seu link exclusivo para descobrir quem você tirou:\n\n{link}';
 
   const state = {
     token: null,
@@ -18,6 +19,7 @@
   };
 
   const el = {
+    appContainer: document.getElementById('app-container'),
     screens: {
       loading: document.getElementById('screen-loading'),
       home: document.getElementById('screen-home'),
@@ -27,28 +29,32 @@
     },
     btnHeaderAdmin: document.getElementById('btn-header-admin'),
     btnHeaderLogout: document.getElementById('btn-header-logout'),
+    homeEventSection: document.getElementById('home-event-section'),
     homeEventBox: document.getElementById('home-event-box'),
     btnOpenAdmin: document.getElementById('btn-open-admin'),
 
     // Participante
-    pStatusBadge: document.getElementById('p-status-badge'),
     pGreetingTitle: document.getElementById('p-greeting-title'),
     pGreetingSub: document.getElementById('p-greeting-sub'),
     pStatePending: document.getElementById('p-state-pending'),
     pStateReady: document.getElementById('p-state-ready'),
     pStateRevealed: document.getElementById('p-state-revealed'),
-    rouletteStage: document.getElementById('roulette-stage'),
+    rouletteWindow: document.getElementById('roulette-window'),
     rouletteLabel: document.getElementById('roulette-label'),
     rouletteName: document.getElementById('roulette-name'),
     btnRevealFriend: document.getElementById('btn-reveal-friend'),
     revealedTargetName: document.getElementById('revealed-target-name'),
+    revealedHintsBox: document.getElementById('revealed-hints-box'),
     revealedTargetPref: document.getElementById('revealed-target-pref'),
     revealedTargetAlerg: document.getElementById('revealed-target-alerg'),
     btnRefreshHints: document.getElementById('btn-refresh-hints'),
     btnReplayAnimation: document.getElementById('btn-replay-animation'),
+    myPrefsSection: document.getElementById('my-prefs-section'),
+    myPrefsAccordion: document.getElementById('my-prefs-accordion'),
     myPrefInput: document.getElementById('my-pref-input'),
     myAlergInput: document.getElementById('my-alerg-input'),
     btnSaveMyPrefs: document.getElementById('btn-save-my-prefs'),
+    pEventSection: document.getElementById('p-event-section'),
     pEventBox: document.getElementById('p-event-box'),
 
     // Login
@@ -57,9 +63,10 @@
     adminPasswordInput: document.getElementById('admin-password-input'),
 
     // Admin
-    adminStatsGrid: document.getElementById('admin-stats-grid'),
+    adminSubStats: document.getElementById('admin-sub-stats'),
     participantsList: document.getElementById('participants-list'),
     btnOpenAddParticipant: document.getElementById('btn-open-add-participant'),
+    btnAdminViewHome: document.getElementById('btn-admin-view-home'),
     restPersonA: document.getElementById('rest-person-a'),
     restPersonB: document.getElementById('rest-person-b'),
     restReason: document.getElementById('rest-reason'),
@@ -68,7 +75,16 @@
     drawStatusBanner: document.getElementById('draw-status-banner'),
     btnRunDraw: document.getElementById('btn-run-draw'),
     btnResetDraw: document.getElementById('btn-reset-draw'),
+
+    // Config & Parametrização
     formEventConfig: document.getElementById('form-event-config'),
+    cfgShowPrefs: document.getElementById('cfg-show-prefs'),
+    cfgShowDate: document.getElementById('cfg-show-date'),
+    cfgShowValue: document.getElementById('cfg-show-value'),
+    cfgShowLocation: document.getElementById('cfg-show-location'),
+    cfgShowMaps: document.getElementById('cfg-show-maps'),
+    cfgWppTemplate: document.getElementById('cfg-wpp-template'),
+    btnRestoreWppTemplate: document.getElementById('btn-restore-wpp-template'),
     cfgTitle: document.getElementById('cfg-title'),
     cfgDate: document.getElementById('cfg-date'),
     cfgValue: document.getElementById('cfg-value'),
@@ -104,7 +120,7 @@
     const qs = new URLSearchParams(params).toString();
     const res = await fetch(`${API_URL}?${qs}`, { method: 'GET' });
     if (!res.ok) {
-      throw new Error(`Falha ao comunicar com a planilha (${res.status}). Verifique se a API foi autorizada.`);
+      throw new Error(`Falha ao comunicar com a planilha (${res.status}).`);
     }
     return res.json();
   }
@@ -130,6 +146,23 @@
       .replace(/'/g, '&#39;');
   }
 
+  function formatOpenTime(raw) {
+    if (!raw) return '';
+    const str = String(raw).trim();
+    if (/^\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}/.test(str)) {
+      return `${str.slice(0, 5)} às ${str.slice(11, 16)}`;
+    }
+    const d = new Date(str);
+    if (!Number.isNaN(d.getTime())) {
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${dd}/${mm} às ${hh}:${mi}`;
+    }
+    return str;
+  }
+
   function showScreen(name) {
     Object.keys(el.screens).forEach((key) => {
       if (el.screens[key]) {
@@ -138,6 +171,7 @@
     });
     const isAdmin = name === 'admin';
     const isHome = name === 'home';
+    el.appContainer.classList.toggle('admin-wide', isAdmin);
     el.btnHeaderAdmin.style.display = isHome ? 'inline-flex' : 'none';
     el.btnHeaderLogout.style.display = isAdmin ? 'inline-flex' : 'none';
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -181,32 +215,62 @@
     try {
       const resp = await apiGet({ action: 'getPublicEvent' });
       if (resp.ok && resp.event) {
-        renderEventBox(el.homeEventBox, resp.event);
-      } else {
-        el.homeEventBox.innerHTML = `<div class="event-info-line"><span>Bem-vindo(a) ao Amigo Chocolate da Célula Esperança!</span></div>`;
+        renderEventSection(el.homeEventSection, el.homeEventBox, resp.event);
       }
     } catch (err) {
-      el.homeEventBox.innerHTML = `<div class="event-info-line"><span>${escapeHtml(err.message)}</span></div>`;
+      el.homeEventBox.innerHTML = `<p class="helper-copy">${escapeHtml(err.message)}</p>`;
     }
     showScreen('home');
   }
 
-  function renderEventBox(container, ev) {
-    if (!container || !ev) return;
-    const mapsHtml = ev.event_maps_url
-      ? `<a href="${escapeHtml(ev.event_maps_url)}" target="_blank" rel="noopener noreferrer" class="btn-maps-inline">
-           <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-           <span>Abrir Local no Google Maps</span>
-         </a>`
+  function renderEventSection(sectionEl, boxEl, ev) {
+    if (!sectionEl || !boxEl || !ev) return;
+
+    const showDate = ev.show_date !== 'false' && Boolean(ev.event_date);
+    const showValue = ev.show_value !== 'false' && Boolean(ev.suggested_value);
+    const showLoc = ev.show_location !== 'false' && Boolean(ev.event_location);
+    const showMaps = ev.show_maps !== 'false' && Boolean(ev.event_maps_url);
+    const hasNotes = Boolean(ev.event_notes);
+
+    if (!showDate && !showValue && !showLoc && !showMaps && !hasNotes) {
+      sectionEl.style.display = 'none';
+      return;
+    }
+
+    sectionEl.style.display = 'block';
+
+    const rows = [];
+    if (showDate) {
+      rows.push(`
+        <div class="event-row-item">
+          <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>${escapeHtml(ev.event_date)}</span>
+        </div>
+      `);
+    }
+    if (showValue) {
+      rows.push(`
+        <div class="event-row-item">
+          <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          <span>${escapeHtml(ev.suggested_value)}</span>
+        </div>
+      `);
+    }
+    if (showLoc) {
+      rows.push(`
+        <div class="event-row-item">
+          <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>${escapeHtml(ev.event_location)}</span>
+        </div>
+      `);
+    }
+
+    const notesHtml = hasNotes ? `<p class="event-notes-text">${escapeHtml(ev.event_notes)}</p>` : '';
+    const mapsHtml = showMaps
+      ? `<a href="${escapeHtml(ev.event_maps_url)}" target="_blank" rel="noopener noreferrer" class="btn-maps-outline">Abrir no Maps</a>`
       : '';
 
-    container.innerHTML = `
-      ${ev.event_date ? `<div class="event-info-line"><span>📅</span><div><strong>Quando:</strong> ${escapeHtml(ev.event_date)}</div></div>` : ''}
-      ${ev.suggested_value ? `<div class="event-info-line"><span>🎁</span><div><strong>Valor sugerido:</strong> ${escapeHtml(ev.suggested_value)}</div></div>` : ''}
-      ${ev.event_location ? `<div class="event-info-line"><span>📍</span><div><strong>Onde:</strong> ${escapeHtml(ev.event_location)}</div></div>` : ''}
-      ${ev.event_notes ? `<div class="event-info-line"><span>💬</span><div>${escapeHtml(ev.event_notes)}</div></div>` : ''}
-      ${mapsHtml}
-    `;
+    boxEl.innerHTML = `<div class="event-rows">${rows.join('')}</div>${notesHtml}${mapsHtml}`;
   }
 
   /* =======================================================================
@@ -225,28 +289,32 @@
 
       state.participantData = resp;
       const p = resp.participant;
+      const ev = resp.event || {};
+      const showPrefs = ev.show_preferences !== 'false';
 
-      el.pGreetingTitle.textContent = `Olá, ${p.nome}!`;
+      el.pGreetingTitle.textContent = `Oi, ${p.nome}!`;
       el.myPrefInput.value = p.preferencia || '';
       el.myAlergInput.value = p.alergias || '';
-      renderEventBox(el.pEventBox, resp.event);
+
+      el.myPrefsSection.style.display = showPrefs ? 'block' : 'none';
+      el.myPrefsAccordion.open = resp.drawStatus !== 'SORTEADO';
+
+      renderEventSection(el.pEventSection, el.pEventBox, ev);
 
       el.pStatePending.style.display = 'none';
       el.pStateReady.style.display = 'none';
       el.pStateRevealed.style.display = 'none';
 
       if (resp.drawStatus !== 'SORTEADO') {
-        el.pStatusBadge.textContent = 'Aguardando Sorteio';
         el.pGreetingSub.textContent = 'O sorteio será liberado em breve pelo organizador.';
         el.pStatePending.style.display = 'block';
       } else if (resp.alreadyRevealed && resp.target) {
-        el.pStatusBadge.textContent = 'Sorteio Revelado';
-        el.pGreetingSub.textContent = 'Veja abaixo quem você tirou e as dicas de chocolate!';
+        el.pGreetingSub.textContent = 'Veja abaixo quem você vai presentear!';
         showRevealedTarget(resp.target, false);
       } else {
-        el.pStatusBadge.textContent = 'Sorteio Pronto!';
         el.pGreetingSub.textContent = 'Chegou a hora de descobrir quem você vai presentear!';
-        el.rouletteName.textContent = '🍫 ??? 🍫';
+        el.rouletteWindow.style.display = 'none';
+        el.btnRevealFriend.style.display = 'inline-flex';
         el.pStateReady.style.display = 'block';
       }
 
@@ -272,6 +340,9 @@
       state.participantData.target = resp.target;
       state.participantData.alreadyRevealed = true;
 
+      el.btnRevealFriend.style.display = 'none';
+      el.rouletteWindow.style.display = 'block';
+
       const pool = (state.participantData.rouletteNames || []).slice();
       await runRouletteAnimation(pool, resp.target.nome);
       showRevealedTarget(resp.target, true);
@@ -286,18 +357,13 @@
     if (reducedMotion) return;
 
     const pool = namesPool.length > 0 ? namesPool : ['Ana', 'Pedro', 'Lucas', 'Mariana', 'João'];
-    const winEl = document.querySelector('.roulette-window');
-    if (winEl) winEl.classList.add('spinning');
-    el.rouletteLabel.textContent = 'Sorteando seu Amigo Chocolate...';
+    el.rouletteLabel.textContent = 'Sorteando...';
 
-    const totalSteps = 28;
+    const totalSteps = 26;
     for (let i = 0; i < totalSteps; i++) {
       const progress = i / totalSteps;
-      // Desaceleração progressiva (de 45ms até ~320ms)
-      const delay = Math.round(45 + Math.pow(progress, 2.4) * 280);
-      const display = i === totalSteps - 1
-        ? finalName
-        : pool[i % pool.length];
+      const delay = Math.round(45 + Math.pow(progress, 2.3) * 260);
+      const display = i === totalSteps - 1 ? finalName : pool[i % pool.length];
 
       el.rouletteName.textContent = display;
       el.rouletteName.classList.toggle('pop', i % 2 === 0);
@@ -309,25 +375,29 @@
     }
 
     el.rouletteName.classList.add('pop');
-    el.rouletteName.textContent = `✨ ${finalName} ✨`;
-    el.rouletteLabel.textContent = 'Amigo Chocolate sorteado!';
-    if (winEl) winEl.classList.remove('spinning');
+    el.rouletteName.textContent = finalName;
+    el.rouletteLabel.textContent = 'Amigo sorteado!';
 
     if (navigator.vibrate) {
       try { navigator.vibrate([40, 60, 80]); } catch (e) {}
     }
-
-    await new Promise((r) => setTimeout(r, 650));
+    await new Promise((r) => setTimeout(r, 550));
   }
 
   function showRevealedTarget(target, withConfetti) {
+    const showPrefs = !state.participantData || !state.participantData.event || state.participantData.event.show_preferences !== 'false';
     el.pStateReady.style.display = 'none';
     el.pStateRevealed.style.display = 'block';
-    el.pStatusBadge.textContent = 'Sorteio Revelado';
+    el.pGreetingSub.textContent = 'Veja abaixo quem você vai presentear!';
 
     el.revealedTargetName.textContent = target.nome;
-    el.revealedTargetPref.textContent = target.preferencia || 'Ainda não informou preferências de chocolate.';
-    el.revealedTargetAlerg.textContent = target.alergias || 'Nenhuma alergia ou restrição informada.';
+    el.revealedHintsBox.style.display = showPrefs ? 'flex' : 'none';
+    el.btnRefreshHints.style.display = showPrefs ? 'inline-flex' : 'none';
+
+    if (showPrefs) {
+      el.revealedTargetPref.textContent = target.preferencia || 'Ainda não informou preferências.';
+      el.revealedTargetAlerg.textContent = target.alergias || 'Nenhuma restrição informada.';
+    }
 
     if (withConfetti) {
       launchConfetti();
@@ -342,14 +412,11 @@
         state.participantData = resp;
         return true;
       }
-    } catch (e) {
-      // Mantém dados atuais se offline
-    }
+    } catch (e) {}
     return false;
   }
 
   async function handleRefreshTargetHints() {
-    if (!el.btnRefreshHints) return;
     el.btnRefreshHints.disabled = true;
     const ok = await refreshTargetFromServer();
     el.btnRefreshHints.disabled = false;
@@ -366,8 +433,8 @@
     el.pStateRevealed.style.display = 'none';
     el.pStateReady.style.display = 'block';
     el.btnRevealFriend.style.display = 'none';
+    el.rouletteWindow.style.display = 'block';
 
-    // Buscar preferências mais recentes do amigo sorteado enquanto inicia a roleta
     const refreshPromise = refreshTargetFromServer();
     const pool = (state.participantData.rouletteNames || []).slice();
     await Promise.all([
@@ -375,7 +442,6 @@
       refreshPromise
     ]);
 
-    el.btnRevealFriend.style.display = 'inline-flex';
     showRevealedTarget(state.participantData.target, true);
   }
 
@@ -391,15 +457,15 @@
         alergias: el.myAlergInput.value.trim()
       });
       if (resp.ok) {
-        showToast('Suas dicas de chocolate foram salvas!');
+        showToast('Preferências salvas!');
       } else {
-        showToast(resp.error || 'Erro ao salvar dicas.');
+        showToast(resp.error || 'Erro ao salvar.');
       }
     } catch (err) {
       showToast(err.message);
     } finally {
       el.btnSaveMyPrefs.disabled = false;
-      el.btnSaveMyPrefs.textContent = 'Salvar Minhas Dicas';
+      el.btnSaveMyPrefs.textContent = 'Salvar preferências';
     }
   }
 
@@ -418,9 +484,7 @@
           showScreen('admin');
           return;
         }
-      } catch (e) {
-        // Segue para tela de login
-      }
+      } catch (e) {}
       state.adminPassword = '';
       sessionStorage.removeItem(SESSION_PWD_KEY);
     }
@@ -456,48 +520,40 @@
     const d = state.adminData;
     if (!d) return;
 
-    // 1. Estatísticas
-    el.adminStatsGrid.innerHTML = `
-      <div class="stat-card">
-        <div class="stat-val">${d.stats.totalParticipants}</div>
-        <div class="stat-lbl">Participantes</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-val">${d.stats.totalRestrictions}</div>
-        <div class="stat-lbl">Restrições</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-val">${d.stats.revealedCount}/${d.stats.totalParticipants}</div>
-        <div class="stat-lbl">Já abriram</div>
-      </div>
-    `;
+    const total = d.stats.totalParticipants;
+    const opened = d.stats.revealedCount;
+    el.adminSubStats.textContent = `${total} ${total === 1 ? 'participante' : 'participantes'} • ${opened} de ${total} abriram`;
 
-    // 2. Lista de Participantes
-    renderParticipantsList(d.participants, d.config.draw_status === 'SORTEADO');
-
-    // 3. Restrições
+    renderParticipantsList(d.participants, d.config);
     renderRestrictionsUI(d.participants, d.restrictions);
 
-    // 4. Sorteio
     if (d.config.draw_status === 'SORTEADO') {
       el.drawStatusBanner.className = 'draw-status-banner done';
-      el.drawStatusBanner.innerHTML = `<strong>✅ Sorteio Realizado!</strong><br>Data: ${escapeHtml(d.config.draw_timestamp || 'Recente')}<br>Envie os links individuais na aba <em>Participantes</em>.`;
+      el.drawStatusBanner.innerHTML = `<strong>Sorteio Realizado</strong><br>Em: ${escapeHtml(formatOpenTime(d.config.draw_timestamp) || 'Recente')}<br>Envie os links na aba Participantes.`;
       el.btnRunDraw.textContent = 'Refazer Sorteio';
       el.btnResetDraw.style.display = 'block';
     } else {
       el.drawStatusBanner.className = 'draw-status-banner waiting';
-      el.drawStatusBanner.innerHTML = `<strong>⏳ Sorteio Pendente</strong><br>Cadastre todos os participantes e restrições antes de sortear.`;
+      el.drawStatusBanner.innerHTML = `<strong>Sorteio Pendente</strong><br>Cadastre participantes e restrições antes de sortear.`;
       el.btnRunDraw.textContent = 'Realizar Sorteio Agora';
       el.btnResetDraw.style.display = 'none';
     }
 
-    // 5. Configurações
-    el.cfgTitle.value = d.config.event_title || '';
-    el.cfgDate.value = d.config.event_date || '';
-    el.cfgValue.value = d.config.suggested_value || '';
-    el.cfgLocation.value = d.config.event_location || '';
-    el.cfgMaps.value = d.config.event_maps_url || '';
-    el.cfgNotes.value = d.config.event_notes || '';
+    // Config & Parametrização
+    const c = d.config;
+    el.cfgShowPrefs.checked = c.show_preferences !== 'false';
+    el.cfgShowDate.checked = c.show_date !== 'false';
+    el.cfgShowValue.checked = c.show_value !== 'false';
+    el.cfgShowLocation.checked = c.show_location !== 'false';
+    el.cfgShowMaps.checked = c.show_maps !== 'false';
+    el.cfgWppTemplate.value = c.whatsapp_template || DEFAULT_WPP_TEMPLATE;
+
+    el.cfgTitle.value = c.event_title || '';
+    el.cfgDate.value = c.event_date || '';
+    el.cfgValue.value = c.suggested_value || '';
+    el.cfgLocation.value = c.event_location || '';
+    el.cfgMaps.value = c.event_maps_url || '';
+    el.cfgNotes.value = c.event_notes || '';
     el.cfgNewPass.value = '';
   }
 
@@ -506,39 +562,51 @@
     return `${base}?t=${encodeURIComponent(token)}`;
   }
 
-  function renderParticipantsList(participants, isDrawn) {
+  function buildWhatsappUrl(p, cfg, link) {
+    const firstName = (p.nome || '').split(' ')[0];
+    const tpl = (cfg && cfg.whatsapp_template) ? cfg.whatsapp_template : DEFAULT_WPP_TEMPLATE;
+    const msgText = tpl
+      .replace(/\{nome\}/gi, firstName)
+      .replace(/\{link\}/gi, link);
+    const wppNum = p.whatsapp ? (p.whatsapp.startsWith('55') ? p.whatsapp : `55${p.whatsapp}`) : '';
+    return wppNum
+      ? `https://wa.me/${wppNum}?text=${encodeURIComponent(msgText)}`
+      : `https://wa.me/?text=${encodeURIComponent(msgText)}`;
+  }
+
+  function renderParticipantsList(participants, cfg) {
     if (!participants.length) {
-      el.participantsList.innerHTML = `<p class="form-helper" style="text-align:center; padding:16px 0;">Nenhum participante cadastrado ainda. Toque em <strong>+ Adicionar</strong> acima.</p>`;
+      el.participantsList.innerHTML = `<p class="helper-copy" style="padding:18px 0; text-align:center;">Nenhum participante cadastrado ainda. Toque em <strong>+ Adicionar</strong>.</p>`;
       return;
     }
 
     el.participantsList.innerHTML = participants.map((p) => {
       const link = buildParticipantLink(p.token);
-      const firstName = p.nome.split(' ')[0];
-      const msgText = `Oi, ${firstName}! 🍫✨\n\nO nosso *Amigo Chocolate da Célula Esperança* já está pronto!\nToque no seu link exclusivo para descobrir quem você tirou (e deixe suas dicas de chocolate por lá):\n\n${link}`;
-      const wppNum = p.whatsapp ? (p.whatsapp.startsWith('55') ? p.whatsapp : `55${p.whatsapp}`) : '';
-      const wppHref = wppNum
-        ? `https://wa.me/${wppNum}?text=${encodeURIComponent(msgText)}`
-        : `https://wa.me/?text=${encodeURIComponent(msgText)}`;
+      const wppHref = buildWhatsappUrl(p, cfg, link);
+      const openTime = formatOpenTime(p.abriuEm);
 
-      const statusBadge = p.abriuEm
-        ? `<span class="status-pill seen">Já abriu (${escapeHtml(p.abriuEm)})</span>`
-        : `<span class="status-pill pending">${isDrawn ? 'Ainda não abriu' : 'Aguardando sorteio'}</span>`;
+      const statusHtml = openTime
+        ? `<span class="status-pill seen">Abriu</span><span class="status-time">${escapeHtml(openTime)}</span>`
+        : `<span class="status-pill pending">Ainda não abriu</span>`;
 
       return `
-        <div class="p-item-card">
-          <div class="p-item-top">
-            <div>
-              <div class="p-item-name">${escapeHtml(p.nome)}</div>
-              <div class="p-item-meta">${p.whatsapp ? `📱 ${escapeHtml(p.whatsapp)}` : 'Sem WhatsApp'}${p.preferencia ? ` • 🍫 ${escapeHtml(p.preferencia)}` : ''}</div>
-            </div>
-            ${statusBadge}
+        <div class="p-table-row">
+          <div>
+            <div class="p-row-name">${escapeHtml(p.nome)}</div>
+            ${p.whatsapp ? `<div class="p-row-sub">${escapeHtml(p.whatsapp)}</div>` : ''}
           </div>
-          <div class="p-item-actions">
-            <a href="${wppHref}" target="_blank" rel="noopener noreferrer" class="btn-wpp-mini">Enviar Link no WhatsApp</a>
-            <button type="button" class="btn-mini" data-copy-link="${escapeHtml(link)}">Copiar Link</button>
-            <button type="button" class="btn-mini" data-edit-p="${escapeHtml(p.id)}">Editar</button>
-            <button type="button" class="btn-mini danger" data-del-p="${escapeHtml(p.id)}" data-del-name="${escapeHtml(p.nome)}">Excluir</button>
+          <div class="p-row-status">${statusHtml}</div>
+          <div class="p-row-actions">
+            <a href="${wppHref}" target="_blank" rel="noopener noreferrer" class="btn-action-send">Enviar link</a>
+            <button type="button" class="btn-action-copy" data-copy-link="${escapeHtml(link)}">Copiar link</button>
+            <button type="button" class="btn-more" aria-label="Mais opções" data-toggle-menu="${escapeHtml(p.id)}">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+            </button>
+            <div class="row-menu-popover" id="menu-${escapeHtml(p.id)}">
+              <button type="button" class="row-menu-item" data-copy-link="${escapeHtml(link)}">Copiar link</button>
+              <button type="button" class="row-menu-item" data-edit-p="${escapeHtml(p.id)}">Editar</button>
+              <button type="button" class="row-menu-item danger" data-del-p="${escapeHtml(p.id)}" data-del-name="${escapeHtml(p.nome)}">Excluir</button>
+            </div>
           </div>
         </div>
       `;
@@ -554,7 +622,7 @@
     }
 
     if (!restrictions.length) {
-      el.restrictionsList.innerHTML = `<p class="form-helper" style="text-align:center;">Nenhuma restrição cadastrada.</p>`;
+      el.restrictionsList.innerHTML = `<p class="helper-copy" style="text-align:center;">Nenhuma restrição cadastrada.</p>`;
       return;
     }
 
@@ -562,9 +630,9 @@
       <div class="rest-item">
         <div>
           <strong>${escapeHtml(r.nomeA)}</strong> ⇄ <strong>${escapeHtml(r.nomeB)}</strong>
-          ${r.motivo ? `<div class="p-item-meta">${escapeHtml(r.motivo)}</div>` : ''}
+          ${r.motivo ? `<div class="p-row-sub">${escapeHtml(r.motivo)}</div>` : ''}
         </div>
-        <button type="button" class="btn-mini danger" data-del-rest="${r.index}">Remover</button>
+        <button type="button" class="btn-action-copy" style="color:var(--danger); border-color:var(--danger);" data-del-rest="${r.index}">Remover</button>
       </div>
     `).join('');
   }
@@ -572,6 +640,10 @@
   /* =======================================================================
      EVENTOS & MODAIS
      ======================================================================= */
+
+  function closeAllMenus() {
+    document.querySelectorAll('.row-menu-popover.open').forEach((m) => m.classList.remove('open'));
+  }
 
   function bindEvents() {
     el.btnOpenAdmin.addEventListener('click', openAdminFlow);
@@ -581,6 +653,7 @@
       sessionStorage.removeItem(SESSION_PWD_KEY);
       loadHomeView();
     });
+    el.btnAdminViewHome.addEventListener('click', loadHomeView);
     el.btnLoginBack.addEventListener('click', loadHomeView);
     el.formAdminLogin.addEventListener('submit', handleAdminLogin);
 
@@ -601,25 +674,45 @@
       });
     });
 
-    // Participantes CRUD
+    // Participantes CRUD & Menus
     el.btnOpenAddParticipant.addEventListener('click', () => openParticipantModal(null));
     el.btnPCancel.addEventListener('click', () => el.modalParticipant.classList.remove('active'));
     el.formParticipant.addEventListener('submit', handleSaveParticipantSubmit);
 
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.p-row-actions')) {
+        closeAllMenus();
+      }
+    });
+
     el.participantsList.addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('[data-toggle-menu]');
+      if (toggleBtn) {
+        const menu = document.getElementById(`menu-${toggleBtn.dataset.toggleMenu}`);
+        const wasOpen = menu && menu.classList.contains('open');
+        closeAllMenus();
+        if (menu && !wasOpen) menu.classList.add('open');
+        return;
+      }
+
       const copyBtn = e.target.closest('[data-copy-link]');
       if (copyBtn) {
+        closeAllMenus();
         copyText(copyBtn.dataset.copyLink);
         return;
       }
+
       const editBtn = e.target.closest('[data-edit-p]');
       if (editBtn && state.adminData) {
+        closeAllMenus();
         const p = state.adminData.participants.find((item) => item.id === editBtn.dataset.editP);
         if (p) openParticipantModal(p);
         return;
       }
+
       const delBtn = e.target.closest('[data-del-p]');
       if (delBtn) {
+        closeAllMenus();
         openConfirmModal(
           'Excluir Participante?',
           `Deseja remover ${delBtn.dataset.delName} da lista? Se já houver sorteio, ele será limpo para refazer.`,
@@ -655,9 +748,9 @@
       const isDrawn = state.adminData && state.adminData.config.draw_status === 'SORTEADO';
       const title = isDrawn ? 'Refazer o Sorteio?' : 'Realizar Sorteio Agora?';
       const desc = isDrawn
-        ? 'Atenção: isso criará novos pares e invalidará os links anteriores já abertos. Deseja continuar?'
-        : 'Todos os participantes cadastrados receberão um amigo secreto respeitando as restrições.';
-      openConfirmModal(title, desc, () => executeAdminAction({ action: 'runDraw' }, 'Sorteio realizado com sucesso! 🎉'));
+        ? 'Isso criará novos pares e limpará o status de quem já abriu. Deseja continuar?'
+        : 'Todos os participantes receberão um amigo secreto respeitando as restrições.';
+      openConfirmModal(title, desc, () => executeAdminAction({ action: 'runDraw' }, 'Sorteio realizado com sucesso!'));
     });
 
     el.btnResetDraw.addEventListener('click', () => {
@@ -669,11 +762,22 @@
     });
 
     // Configurações
+    el.btnRestoreWppTemplate.addEventListener('click', () => {
+      el.cfgWppTemplate.value = DEFAULT_WPP_TEMPLATE;
+      showToast('Mensagem padrão restaurada (clique em Salvar).');
+    });
+
     el.formEventConfig.addEventListener('submit', (e) => {
       e.preventDefault();
       executeAdminAction({
         action: 'saveConfig',
         config: {
+          show_preferences: el.cfgShowPrefs.checked ? 'true' : 'false',
+          show_date: el.cfgShowDate.checked ? 'true' : 'false',
+          show_value: el.cfgShowValue.checked ? 'true' : 'false',
+          show_location: el.cfgShowLocation.checked ? 'true' : 'false',
+          show_maps: el.cfgShowMaps.checked ? 'true' : 'false',
+          whatsapp_template: el.cfgWppTemplate.value.trim() || DEFAULT_WPP_TEMPLATE,
           event_title: el.cfgTitle.value.trim(),
           event_date: el.cfgDate.value.trim(),
           suggested_value: el.cfgValue.value.trim(),
@@ -772,8 +876,8 @@
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    const colors = ['#243B32', '#A3AE9B', '#C89B3C', '#5A352E', '#F3C969'];
-    const particles = Array.from({ length: 65 }, () => ({
+    const colors = ['#083A28', '#8C5332', '#F3C969', '#A3AE9B'];
+    const particles = Array.from({ length: 60 }, () => ({
       x: Math.random() * canvas.width,
       y: -20 - Math.random() * 120,
       w: 6 + Math.random() * 6,
@@ -800,7 +904,7 @@
         ctx.restore();
       });
       frame++;
-      if (frame < 130) {
+      if (frame < 120) {
         requestAnimationFrame(tick);
       } else {
         ctx.clearRect(0, 0, canvas.width, canvas.height);

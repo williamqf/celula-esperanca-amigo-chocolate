@@ -120,6 +120,12 @@ function ensureSetup_() {
       ['event_maps_url', 'https://www.google.com/maps/search/?api=1&query=Rua+Marieta+Honorato+de+Oliveira,+68+-+Palmital+-+Santa+Luzia'],
       ['suggested_value', 'R$ 30,00 a R$ 50,00'],
       ['event_notes', 'Capriche na escolha do chocolate e traga com carinho para celebrarmos juntos!'],
+      ['show_preferences', 'true'],
+      ['show_date', 'true'],
+      ['show_value', 'true'],
+      ['show_location', 'true'],
+      ['show_maps', 'true'],
+      ['whatsapp_template', 'Oi, {nome}! 🍫✨\n\nO nosso *Amigo Chocolate da Célula Esperança* já está pronto!\nToque no seu link exclusivo para descobrir quem você tirou:\n\n{link}'],
       ['draw_status', 'PENDENTE'],
       ['draw_timestamp', '']
     ];
@@ -239,6 +245,7 @@ function setConfigValues_(updates) {
 }
 
 function publicEvent_(cfg) {
+  const defaultWpp = 'Oi, {nome}! 🍫✨\n\nO nosso *Amigo Chocolate da Célula Esperança* já está pronto!\nToque no seu link exclusivo para descobrir quem você tirou:\n\n{link}';
   return {
     event_title: cfg.event_title || 'Amigo Chocolate — Célula Esperança',
     event_date: cfg.event_date || '',
@@ -246,6 +253,12 @@ function publicEvent_(cfg) {
     event_maps_url: cfg.event_maps_url || '',
     suggested_value: cfg.suggested_value || '',
     event_notes: cfg.event_notes || '',
+    show_preferences: cfg.show_preferences !== 'false' ? 'true' : 'false',
+    show_date: cfg.show_date !== 'false' ? 'true' : 'false',
+    show_value: cfg.show_value !== 'false' ? 'true' : 'false',
+    show_location: cfg.show_location !== 'false' ? 'true' : 'false',
+    show_maps: cfg.show_maps !== 'false' ? 'true' : 'false',
+    whatsapp_template: cfg.whatsapp_template || defaultWpp,
     draw_status: cfg.draw_status || 'PENDENTE',
     draw_timestamp: cfg.draw_timestamp || ''
   };
@@ -470,7 +483,13 @@ function handleSaveConfig_(newCfg) {
     'event_location',
     'event_maps_url',
     'suggested_value',
-    'event_notes'
+    'event_notes',
+    'show_preferences',
+    'show_date',
+    'show_value',
+    'show_location',
+    'show_maps',
+    'whatsapp_template'
   ];
   const updates = {};
   allowed.forEach(function (k) {

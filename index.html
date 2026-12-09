@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta name="theme-color" content="#243B32">
+  <meta name="theme-color" content="#F7F2E9">
   <meta name="description" content="Amigo Chocolate — Célula Esperança. Descubra quem você tirou, veja dicas de chocolate e celebre em comunhão!">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,208 +12,200 @@
 
   <link rel="icon" type="image/png" href="assets/logo_green.png">
   <link rel="apple-touch-icon" href="assets/logo_green.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Lora:ital,wght@0,500;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Canvas para confetes suaves na revelação -->
   <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
-  <div class="app-container">
+  <div class="app-container" id="app-container">
 
-    <!-- Cabeçalho Institucional Compacto -->
+    <!-- Cabeçalho Editorial -->
     <header class="app-header" id="app-header">
       <div class="brand-wrapper">
-        <img src="assets/logo_white.png" alt="Logo Célula Esperança" class="brand-logo" width="38" height="38">
-        <div>
+        <img src="assets/logo_green.png" alt="Logo Célula Esperança" class="brand-logo" width="38" height="38">
+        <div class="brand-text-group">
           <div class="brand-title">Célula Esperança</div>
           <div class="brand-subtitle">Amigo Chocolate</div>
         </div>
       </div>
-      <button type="button" class="header-action-btn" id="btn-header-admin" title="Área do Organizador" style="display: none;">
-        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        <span>Organizador</span>
+      <div class="header-rule" aria-hidden="true"></div>
+      <button type="button" class="btn-outline-pill" id="btn-header-admin" style="display: none;">
+        Organizador
       </button>
-      <button type="button" class="header-action-btn" id="btn-header-logout" title="Sair do Painel" style="display: none;">
-        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-        <span>Sair</span>
+      <button type="button" class="btn-outline-pill" id="btn-header-logout" style="display: none;">
+        Sair
       </button>
     </header>
 
     <!-- TELA DE CARREGAMENTO -->
     <section class="screen active" id="screen-loading">
-      <div class="card card-centered">
+      <div class="loading-state">
         <div class="spinner" aria-hidden="true"></div>
         <p class="loading-text">Carregando Amigo Chocolate...</p>
       </div>
     </section>
 
-    <!-- TELA 1: PÁGINA INICIAL PÚBLICA / BOAS-VINDAS -->
+    <!-- TELA 1: PÁGINA INICIAL PÚBLICA -->
     <main class="screen" id="screen-home">
-      <div class="hero-atmosphere" aria-hidden="true">
-        <div class="aura-orb aura-orb-primary"></div>
-        <div class="aura-orb aura-orb-cocoa"></div>
+      <div class="editorial-hero stagger-item" style="--delay: 1;">
+        <div class="choc-icon-wrap" aria-hidden="true">
+          <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="18" width="34" height="24" rx="3" transform="rotate(-14 8 18)" fill="#6D412A" stroke="#472716" stroke-width="2"/>
+            <path d="M16 17L22 39M25 14L31 36M11 28L41 20" stroke="#8F5B3E" stroke-width="1.5"/>
+            <rect x="22" y="24" width="34" height="24" rx="3" transform="rotate(8 22 24)" fill="#845034" stroke="#472716" stroke-width="2"/>
+            <path d="M32 26L29 48M42 27L39 49M22 36L54 40" stroke="#A66E4E" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <h1 class="display-title">Amigo Chocolate</h1>
+        <p class="lead-text">Um momento especial de comunhão, carinho e alegria na Célula Esperança.</p>
       </div>
 
-      <div class="card card-hero card-hero-cinematic">
-        <div class="hero-emblem-wrapper stagger-item" style="--delay: 1;">
-          <div class="hero-emblem-glow" aria-hidden="true"></div>
-          <div class="hero-emblem floating-emblem">
-            <img src="assets/logo_white.png" alt="Emblema Célula Esperança" width="68" height="68">
-          </div>
+      <div class="editorial-note-box stagger-item" style="--delay: 2;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+        <p>Você receberá seu link exclusivo pelo WhatsApp. Basta tocar nele para descobrir quem você tirou.</p>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block stagger-item" style="--delay: 3;" id="btn-open-admin">
+        Área do Organizador
+      </button>
+
+      <div class="section-divider"></div>
+
+      <section class="event-section stagger-item" id="home-event-section" style="--delay: 4;">
+        <h2 class="section-title-serif">O encontro</h2>
+        <div id="home-event-box"></div>
+      </section>
+    </main>
+
+    <!-- TELA 2: PARTICIPANTE (?t=TOKEN) — 1 Página Mobile-First -->
+    <section class="screen" id="screen-participant">
+      <div class="participant-top">
+        <div class="choc-icon-wrap" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="18" width="34" height="24" rx="3" transform="rotate(-14 8 18)" fill="#6D412A" stroke="#472716" stroke-width="2"/>
+            <path d="M16 17L22 39M25 14L31 36M11 28L41 20" stroke="#8F5B3E" stroke-width="1.5"/>
+            <rect x="22" y="24" width="34" height="24" rx="3" transform="rotate(8 22 24)" fill="#845034" stroke="#472716" stroke-width="2"/>
+            <path d="M32 26L29 48M42 27L39 49M22 36L54 40" stroke="#A66E4E" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <h1 class="display-title" id="p-greeting-title">Oi!</h1>
+        <p class="lead-text" id="p-greeting-sub">Chegou a hora de descobrir quem você vai presentear!</p>
+      </div>
+
+      <!-- Estado: Pendente -->
+      <div id="p-state-pending" style="display: none;">
+        <div class="pending-banner">
+          <strong>Sorteio em preparação</strong>
+          <p>O organizador ainda está fechando a lista. Assim que sortear, seu resultado aparecerá aqui.</p>
+        </div>
+      </div>
+
+      <!-- Estado: Pronto para Revelar + Roleta Inline -->
+      <div id="p-state-ready" style="display: none;">
+        <div class="roulette-window" id="roulette-window" style="display: none;">
+          <div class="roulette-label" id="roulette-label">Sorteando...</div>
+          <div class="roulette-name" id="roulette-name">...</div>
         </div>
 
-        <h1 class="hero-title stagger-item" style="--delay: 2;">
-          Amigo <span class="title-cocoa">Chocolate</span>
-        </h1>
-        <p class="hero-desc stagger-item" style="--delay: 3;">
-          Um momento especial de comunhão, carinho e alegria na Célula Esperança.
-        </p>
-
-        <div class="event-summary-box stagger-item" id="home-event-box" style="--delay: 4;">
-          <!-- Preenchido dinamicamente -->
-        </div>
-
-        <div class="home-hint-box stagger-item" style="--delay: 5;">
-          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-          <div>
-            <strong>Como funciona?</strong><br>
-            Você receberá seu link exclusivo pelo WhatsApp. Basta tocar nele para descobrir quem você tirou!
-          </div>
-        </div>
-
-        <button type="button" class="btn btn-primary btn-block btn-lg stagger-item" style="--delay: 6;" id="btn-open-admin">
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-          <span>Área do Organizador</span>
+        <button type="button" class="btn btn-primary btn-block btn-shimmer" id="btn-reveal-friend">
+          <span class="btn-shimmer-sweep" aria-hidden="true"></span>
+          <span>Revelar meu amigo</span>
         </button>
       </div>
 
-      <footer class="app-footer-compact">Célula Esperança</footer>
-    </main>
+      <!-- Estado: Revelado -->
+      <div id="p-state-revealed" style="display: none;">
+        <div class="revealed-winner-card">
+          <span class="revealed-kicker">Você tirou no Amigo Chocolate</span>
+          <h2 class="revealed-name" id="revealed-target-name">—</h2>
 
-    <!-- TELA 2: ÁREA DO PARTICIPANTE (?t=TOKEN) -->
-    <section class="screen" id="screen-participant">
-      <div class="card card-hero-cinematic" id="participant-card">
-        <div class="participant-greeting">
-          <span class="badge-cocoa" id="p-status-badge">Convite Exclusivo</span>
-          <h1 class="hero-title" id="p-greeting-title">Olá!</h1>
-          <p class="hero-desc" id="p-greeting-sub">Bem-vindo(a) ao Amigo Chocolate da Célula Esperança.</p>
-        </div>
-
-        <!-- Estado: Sorteio ainda pendente -->
-        <div id="p-state-pending" style="display: none;">
-          <div class="pending-box">
-            <div class="pending-icon">🍫</div>
-            <h3>Sorteio em preparação!</h3>
-            <p>O organizador ainda está fechando a lista de participantes. Assim que o sorteio for realizado, você poderá revelar seu amigo aqui mesmo.</p>
-          </div>
-        </div>
-
-        <!-- Estado: Pronto para revelar (Animação de Roleta) -->
-        <div id="p-state-ready" style="display: none;">
-          <div class="roulette-stage" id="roulette-stage">
-            <div class="roulette-label" id="roulette-label">Toque no botão abaixo para sortear</div>
-            <div class="roulette-window">
-              <div class="roulette-highlight-bar" aria-hidden="true"></div>
-              <div class="roulette-name" id="roulette-name">🍫 ??? 🍫</div>
-            </div>
-          </div>
-
-          <button type="button" class="btn btn-primary btn-block btn-lg btn-hero-cta" id="btn-reveal-friend">
-            <span class="btn-shimmer-sweep" aria-hidden="true"></span>
-            <span>Descobrir meu Amigo Chocolate</span>
-            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-          </button>
-        </div>
-
-        <!-- Estado: Amigo Chocolate Revelado -->
-        <div id="p-state-revealed" style="display: none;">
-          <div class="revealed-winner-card">
-            <span class="revealed-kicker">Você tirou no Amigo Chocolate</span>
-            <h2 class="revealed-name" id="revealed-target-name">—</h2>
-
-            <div class="revealed-hints">
-              <div class="hint-row">
-                <span class="hint-icon">🍫</span>
-                <div>
-                  <strong>Preferências de Chocolate</strong>
-                  <p id="revealed-target-pref">Nenhuma preferência informada ainda.</p>
-                </div>
-              </div>
-              <div class="hint-row">
-                <span class="hint-icon">⚠️</span>
-                <div>
-                  <strong>Alergias / Restrições</strong>
-                  <p id="revealed-target-alerg">Nenhuma restrição informada.</p>
-                </div>
+          <div class="revealed-hints" id="revealed-hints-box">
+            <div class="hint-row">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+              <div>
+                <strong>Chocolate favorito</strong>
+                <p id="revealed-target-pref">Ainda não informou preferências.</p>
               </div>
             </div>
-
-            <div class="revealed-actions-row">
-              <button type="button" class="btn-replay-link" id="btn-refresh-hints">
-                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                <span>Atualizar dicas</span>
-              </button>
-              <button type="button" class="btn-replay-link" id="btn-replay-animation">
-                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>Ver animação</span>
-              </button>
+            <div class="hint-row">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              <div>
+                <strong>Alergias ou restrições</strong>
+                <p id="revealed-target-alerg">Nenhuma restrição informada.</p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Minhas Dicas de Chocolate (Editável pelo próprio participante) -->
-        <details class="my-prefs-accordion" id="my-prefs-accordion">
-          <summary class="my-prefs-trigger">
-            <span>🍫 Minhas dicas de chocolate e alergias</span>
+          <div class="revealed-actions-row">
+            <button type="button" class="btn-ghost-light" id="btn-refresh-hints">
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Atualizar dicas</span>
+            </button>
+            <button type="button" class="btn-ghost-light" id="btn-replay-animation">
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>Ver animação</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minhas Preferências (Parametrizável pelo Organizador) -->
+      <div id="my-prefs-section">
+        <div class="section-divider"></div>
+        <details class="editorial-accordion" id="my-prefs-accordion">
+          <summary class="editorial-accordion-trigger">
+            <h2 class="section-title-serif">Minhas preferências</h2>
             <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
           </summary>
-          <div class="my-prefs-body">
-            <p class="form-helper">Ajude quem tirou você! Escreva seus chocolates favoritos ou se possui alguma alergia:</p>
+          <div class="editorial-accordion-body">
+            <p class="helper-copy">Estas informações aparecem para quem tirou você.</p>
             <div class="form-group">
-              <label for="my-pref-input">Chocolate favorito / Preferências</label>
-              <input type="text" id="my-pref-input" class="form-control" placeholder="Ex: Meio amargo, Ferrero, chocolate branco...">
+              <label for="my-pref-input">Chocolate favorito</label>
+              <input type="text" id="my-pref-input" class="form-control" placeholder="Ex.: Chocolate meio amargo">
             </div>
             <div class="form-group">
               <label for="my-alerg-input">Alergias ou restrições alimentares</label>
-              <input type="text" id="my-alerg-input" class="form-control" placeholder="Ex: Sem amendoim, sem lactose, zero açúcar...">
+              <input type="text" id="my-alerg-input" class="form-control" placeholder="Ex.: Evitar amendoim">
             </div>
-            <button type="button" class="btn btn-secondary btn-block" id="btn-save-my-prefs">Salvar Minhas Dicas</button>
+            <button type="button" class="btn btn-outline-sm" id="btn-save-my-prefs">Salvar preferências</button>
           </div>
         </details>
-
-        <!-- Cartão de Informações do Evento -->
-        <div class="event-summary-box" id="p-event-box" style="margin-top: 16px;"></div>
       </div>
 
-      <footer class="app-footer-compact">Célula Esperança</footer>
+      <!-- O Encontro (Parametrizável por campo pelo Organizador) -->
+      <div id="p-event-section">
+        <div class="section-divider"></div>
+        <section class="event-section">
+          <h2 class="section-title-serif">O encontro</h2>
+          <div id="p-event-box"></div>
+        </section>
+      </div>
     </section>
 
     <!-- TELA 3: LOGIN DO ORGANIZADOR -->
     <section class="screen" id="screen-admin-login">
-      <div class="card">
-        <div class="section-header-inline">
-          <button type="button" class="btn-back-pill" id="btn-login-back">← Voltar</button>
-          <span class="badge-cocoa">Acesso Restrito</span>
-        </div>
-        <h2 class="admin-title">Área do Organizador</h2>
-        <p class="admin-desc">Digite a senha de organizador para gerenciar participantes, restrições e realizar o sorteio.</p>
+      <div class="login-box">
+        <button type="button" class="btn-outline-pill" id="btn-login-back" style="margin-bottom: 14px;">← Voltar</button>
+        <h2 class="display-title" style="font-size: 1.6rem;">Área do Organizador</h2>
+        <p class="lead-text">Digite a senha de acesso para gerenciar participantes, restrições e o sorteio.</p>
 
         <form id="form-admin-login">
           <div class="form-group">
             <label for="admin-password-input">Senha do Organizador</label>
             <input type="password" id="admin-password-input" class="form-control" placeholder="Digite a senha..." required autocomplete="current-password">
           </div>
-          <button type="submit" class="btn btn-primary btn-block btn-lg" id="btn-admin-login-submit">Entrar no Painel</button>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-admin-login-submit">Entrar no Painel</button>
         </form>
       </div>
     </section>
 
     <!-- TELA 4: PAINEL DO ORGANIZADOR -->
     <section class="screen" id="screen-admin">
-      <!-- Resumo Rápido -->
-      <div class="admin-stats-grid" id="admin-stats-grid"></div>
-
-      <!-- Abas de Navegação -->
       <nav class="admin-tabs" role="tablist">
         <button type="button" class="admin-tab active" data-tab="participants">Participantes</button>
         <button type="button" class="admin-tab" data-tab="restrictions">Restrições</button>
@@ -223,97 +215,137 @@
 
       <!-- ABA 1: PARTICIPANTES -->
       <div class="admin-tab-panel active" id="tab-participants">
-        <div class="card">
-          <div class="panel-top-row">
-            <h3 class="panel-heading">Lista de Participantes</h3>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-open-add-participant">+ Adicionar</button>
+        <div class="admin-page-head">
+          <div>
+            <h1 class="display-title admin-h1">Participantes</h1>
+            <p class="admin-sub-stats" id="admin-sub-stats">0 participantes</p>
           </div>
-          <div id="participants-list" class="participants-list"></div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-open-add-participant">+ Adicionar</button>
+        </div>
+
+        <div class="table-header-row">
+          <span>Participante</span>
+          <span>Status</span>
+          <span style="text-align: right;">Ações</span>
+        </div>
+        <div id="participants-list" class="participants-table-list"></div>
+
+        <div class="admin-footer-bar">
+          <span>Célula Esperança</span>
+          <button type="button" class="link-plain" id="btn-admin-view-home">Ver página inicial</button>
         </div>
       </div>
 
       <!-- ABA 2: RESTRIÇÕES -->
       <div class="admin-tab-panel" id="tab-restrictions">
-        <div class="card">
-          <h3 class="panel-heading">Restrições de Sorteio</h3>
-          <p class="form-helper">Evite que casais, pais e filhos ou irmãos tirem um ao outro.</p>
+        <h2 class="display-title admin-h1">Restrições</h2>
+        <p class="helper-copy">Evite que casais, pais e filhos ou irmãos tirem um ao outro.</p>
 
-          <div class="restriction-form">
-            <div class="form-group">
-              <label for="rest-person-a">Pessoa 1</label>
-              <select id="rest-person-a" class="form-control"></select>
-            </div>
-            <div class="form-group">
-              <label for="rest-person-b">Não pode tirar (e vice-versa)</label>
-              <select id="rest-person-b" class="form-control"></select>
-            </div>
-            <div class="form-group">
-              <label for="rest-reason">Motivo (opcional)</label>
-              <input type="text" id="rest-reason" class="form-control" placeholder="Ex: Casal, Irmãos...">
-            </div>
-            <button type="button" class="btn btn-primary btn-block" id="btn-add-restriction">Adicionar Restrição</button>
+        <div class="restriction-form">
+          <div class="form-group">
+            <label for="rest-person-a">Pessoa 1</label>
+            <select id="rest-person-a" class="form-control"></select>
           </div>
-
-          <div id="restrictions-list" class="restrictions-list"></div>
+          <div class="form-group">
+            <label for="rest-person-b">Não pode tirar (e vice-versa)</label>
+            <select id="rest-person-b" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="rest-reason">Motivo (opcional)</label>
+            <input type="text" id="rest-reason" class="form-control" placeholder="Ex.: Casal, Irmãos...">
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="btn-add-restriction">Adicionar Restrição</button>
         </div>
+
+        <div class="section-divider"></div>
+        <div id="restrictions-list" class="restrictions-list"></div>
       </div>
 
       <!-- ABA 3: SORTEIO -->
       <div class="admin-tab-panel" id="tab-draw">
-        <div class="card">
-          <h3 class="panel-heading">Controle do Sorteio</h3>
-          <div id="draw-status-banner" class="draw-status-banner"></div>
+        <h2 class="display-title admin-h1">Sorteio</h2>
+        <div id="draw-status-banner" class="draw-status-banner"></div>
 
-          <div class="privacy-note-admin">
-            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            <div>
-              <strong>Sigilo garantido:</strong> Os pares sorteados são gravados de forma ofuscada na planilha para que você também possa participar sem saber quem tirou quem.
-            </div>
-          </div>
+        <div class="editorial-note-box">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <p><strong>Sigilo garantido:</strong> Os pares sorteados ficam ofuscados na planilha para você também participar sem ver quem tirou quem.</p>
+        </div>
 
-          <div class="draw-actions-stack">
-            <button type="button" class="btn btn-primary btn-block btn-lg" id="btn-run-draw">Realizar Sorteio Agora</button>
-            <button type="button" class="btn btn-secondary btn-block" id="btn-reset-draw" style="display: none;">Limpar Sorteio (Resetar)</button>
-          </div>
+        <div class="draw-actions-stack">
+          <button type="button" class="btn btn-primary btn-block" id="btn-run-draw">Realizar Sorteio Agora</button>
+          <button type="button" class="btn btn-outline btn-block" id="btn-reset-draw" style="display: none;">Limpar Sorteio (Resetar)</button>
         </div>
       </div>
 
-      <!-- ABA 4: CONFIGURAÇÕES DO EVENTO -->
+      <!-- ABA 4: EVENTO & PARAMETRIZAÇÕES -->
       <div class="admin-tab-panel" id="tab-config">
-        <div class="card">
-          <h3 class="panel-heading">Detalhes do Encontro</h3>
-          <form id="form-event-config">
-            <div class="form-group">
-              <label for="cfg-title">Título do Evento</label>
-              <input type="text" id="cfg-title" class="form-control" required>
-            </div>
-            <div class="form-group">
-              <label for="cfg-date">Data e Horário</label>
-              <input type="text" id="cfg-date" class="form-control" placeholder="Ex: Sábado, 19:30h">
-            </div>
-            <div class="form-group">
-              <label for="cfg-value">Valor Sugerido do Chocolate</label>
-              <input type="text" id="cfg-value" class="form-control" placeholder="Ex: R$ 30,00 a R$ 50,00">
-            </div>
-            <div class="form-group">
-              <label for="cfg-location">Endereço / Local</label>
-              <input type="text" id="cfg-location" class="form-control">
-            </div>
-            <div class="form-group">
-              <label for="cfg-maps">Link do Google Maps</label>
-              <input type="url" id="cfg-maps" class="form-control">
-            </div>
-            <div class="form-group">
-              <label for="cfg-notes">Recado para os Participantes</label>
-              <textarea id="cfg-notes" class="form-control" rows="2"></textarea>
-            </div>
-            <div class="form-group">
-              <label for="cfg-new-pass">Alterar Senha do Organizador (opcional)</label>
-              <input type="password" id="cfg-new-pass" class="form-control" placeholder="Deixe em branco para manter a atual">
-            </div>
-            <button type="submit" class="btn btn-primary btn-block" id="btn-save-config">Salvar Configurações</button>
-          </form>
-        </div>
+        <h2 class="display-title admin-h1">Evento &amp; Ajustes</h2>
+
+        <form id="form-event-config">
+          <div class="config-block-title">O que exibir para o participante</div>
+          <div class="toggles-list">
+            <label class="toggle-row">
+              <span>Permitir "Minhas preferências"</span>
+              <input type="checkbox" id="cfg-show-prefs" checked>
+            </label>
+            <label class="toggle-row">
+              <span>Exibir Data e Horário</span>
+              <input type="checkbox" id="cfg-show-date" checked>
+            </label>
+            <label class="toggle-row">
+              <span>Exibir Valor Sugerido</span>
+              <input type="checkbox" id="cfg-show-value" checked>
+            </label>
+            <label class="toggle-row">
+              <span>Exibir Local do Encontro</span>
+              <input type="checkbox" id="cfg-show-location" checked>
+            </label>
+            <label class="toggle-row">
+              <span>Exibir botão "Abrir no Maps"</span>
+              <input type="checkbox" id="cfg-show-maps" checked>
+            </label>
+          </div>
+
+          <div class="section-divider"></div>
+          <div class="config-block-title">Mensagem padrão de envio (WhatsApp)</div>
+          <div class="form-group">
+            <label for="cfg-wpp-template">Use <code>{nome}</code> e <code>{link}</code> no texto</label>
+            <textarea id="cfg-wpp-template" class="form-control" rows="4"></textarea>
+            <button type="button" class="link-plain" id="btn-restore-wpp-template" style="margin-top: 6px; font-size: 0.78rem;">Restaurar mensagem padrão</button>
+          </div>
+
+          <div class="section-divider"></div>
+          <div class="config-block-title">Detalhes do Encontro</div>
+          <div class="form-group">
+            <label for="cfg-title">Título do Evento</label>
+            <input type="text" id="cfg-title" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="cfg-date">Data e Horário</label>
+            <input type="text" id="cfg-date" class="form-control" placeholder="Ex.: Sábado, 19/12 · 19h30">
+          </div>
+          <div class="form-group">
+            <label for="cfg-value">Valor Sugerido</label>
+            <input type="text" id="cfg-value" class="form-control" placeholder="Ex.: R$ 30 a R$ 50">
+          </div>
+          <div class="form-group">
+            <label for="cfg-location">Local do Encontro</label>
+            <input type="text" id="cfg-location" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="cfg-maps">Link do Google Maps</label>
+            <input type="url" id="cfg-maps" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="cfg-notes">Recado adicional (opcional)</label>
+            <textarea id="cfg-notes" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="cfg-new-pass">Alterar Senha do Organizador (opcional)</label>
+            <input type="password" id="cfg-new-pass" class="form-control" placeholder="Deixe em branco para manter a atual">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-save-config">Salvar Configurações</button>
+        </form>
       </div>
     </section>
 
@@ -327,41 +359,40 @@
         <input type="hidden" id="p-edit-id">
         <div class="form-group">
           <label for="p-input-name">Nome completo ou Apelido *</label>
-          <input type="text" id="p-input-name" class="form-control" placeholder="Ex: Maria Silva" required>
+          <input type="text" id="p-input-name" class="form-control" placeholder="Ex.: Maria Silva" required>
         </div>
         <div class="form-group">
           <label for="p-input-whatsapp">WhatsApp (com DDD)</label>
-          <input type="tel" id="p-input-whatsapp" class="form-control" placeholder="Ex: 31999998888">
+          <input type="tel" id="p-input-whatsapp" class="form-control" placeholder="Ex.: 31999998888">
         </div>
         <div class="form-group">
-          <label for="p-input-pref">Preferência de Chocolate</label>
-          <input type="text" id="p-input-pref" class="form-control" placeholder="Opcional (participante pode preencher depois)">
+          <label for="p-input-pref">Chocolate favorito</label>
+          <input type="text" id="p-input-pref" class="form-control" placeholder="Opcional">
         </div>
         <div class="form-group">
           <label for="p-input-alerg">Alergias / Restrições</label>
           <input type="text" id="p-input-alerg" class="form-control" placeholder="Opcional">
         </div>
         <div class="modal-buttons">
-          <button type="button" class="btn btn-secondary" style="flex:1;" id="btn-p-cancel">Cancelar</button>
+          <button type="button" class="btn btn-outline" style="flex:1;" id="btn-p-cancel">Cancelar</button>
           <button type="submit" class="btn btn-primary" style="flex:1;" id="btn-p-save">Salvar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: CONFIRMAÇÃO GENÉRICA -->
+  <!-- MODAL: CONFIRMAÇÃO -->
   <div class="modal-overlay" id="modal-confirm" role="dialog" aria-modal="true">
     <div class="modal-box">
       <h3 class="modal-title" id="modal-confirm-title">Confirmar ação</h3>
       <p class="modal-desc" id="modal-confirm-desc"></p>
       <div class="modal-buttons">
-        <button type="button" class="btn btn-secondary" style="flex:1;" id="btn-confirm-cancel">Cancelar</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" id="btn-confirm-cancel">Cancelar</button>
         <button type="button" class="btn btn-primary" style="flex:1;" id="btn-confirm-ok">Confirmar</button>
       </div>
     </div>
   </div>
 
-  <!-- TOAST -->
   <div class="toast-msg" id="toast-msg" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
